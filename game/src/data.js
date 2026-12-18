@@ -1,79 +1,87 @@
-// MYCELIUM data: suits on a counter wheel, 36 named spirit cards,
-// four wardens of the clearing, lane terrains and campaign boons.
+// MYCELIUM v2 — static game data: suits, the 36 named spirits, wardens, boons.
 
 export const SUITS = {
-  rain:  { id: 'rain',  name: 'Rain',  beats: 'ember', verb: 'douses',     color: '#4db8e8', deep: '#1668a0', shape: 'drop'  },
-  ember: { id: 'ember', name: 'Ember', beats: 'spore', verb: 'burns',      color: '#ff9a3d', deep: '#b34a12', shape: 'flame' },
-  spore: { id: 'spore', name: 'Spore', beats: 'root',  verb: 'colonises',  color: '#c792ff', deep: '#6d3bbd', shape: 'cap'   },
-  root:  { id: 'root',  name: 'Root',  beats: 'rain',  verb: 'drinks',     color: '#7ed957', deep: '#2e7d32', shape: 'root'  },
+  rain:  { key: "rain",  name: "Rain",  verb: "douses",     beats: "ember", beatenBy: "root",
+           color: "#3fa7d6", deep: "#14506e", pale: "#cdeffb", glyph: "droplet" },
+  ember: { key: "ember", name: "Ember", verb: "burns",      beats: "spore", beatenBy: "rain",
+           color: "#e4572e", deep: "#7c2410", pale: "#ffd9c4", glyph: "flame" },
+  spore: { key: "spore", name: "Spore", verb: "colonises",  beats: "root",  beatenBy: "ember",
+           color: "#8e5bb5", deep: "#43245e", pale: "#ecd9ff", glyph: "cap" },
+  root:  { key: "root",  name: "Root",  verb: "drinks",     beats: "rain",  beatenBy: "spore",
+           color: "#4c9a52", deep: "#1e4d26", pale: "#d3f2cf", glyph: "tree" },
 };
-export const SUIT_IDS = Object.keys(SUITS);
-// Wheel order for display: rain -> ember -> spore -> root -> rain.
-export const WHEEL = ['rain', 'ember', 'spore', 'root'];
-export function counterOf(suit) { // the suit that beats `suit`
-  return WHEEL[(WHEEL.indexOf(suit) + 3) % 4];
-}
+export const SUIT_KEYS = ["rain", "ember", "spore", "root"];
 
+// One named spirit per suit per value 1..9. Value 9 = elder (counters for +3),
+// value 1 = sprout (gains a spore when its lane is lost).
 const NAMES = {
-  rain:  ['Drizzle Imp', 'Puddle Sprite', 'Mist Walker', 'Brook Singer', 'Rain Herald',
-          'Storm Cousin', 'Monsoon Aunt', 'Flood Elder', 'The First Rain'],
-  ember: ['Spark Mite', 'Cinder Imp', 'Ash Dancer', 'Coal Sprite', 'Hearth Keeper',
-          'Brand Herald', 'Pyre Cousin', 'Wildfire Aunt', 'The First Ember'],
-  spore: ['Dust Mote', 'Spore Imp', 'Cap Sprite', 'Gill Singer', 'Bloom Herald',
-          'Veil Dancer', 'Colony Cousin', 'Pale Aunt', 'The First Spore'],
-  root:  ['Rootlet', 'Moss Imp', 'Fern Sprite', 'Bark Singer', 'Grove Keeper',
-          'Deep Herald', 'Stone Cousin', 'Elderwood Aunt', 'The First Root'],
+  rain:  ["Pipkin", "Drizzle", "Puddle", "Brooklet", "Shower", "Cascade", "Monsoon", "Deluge", "Grandmother Rain"],
+  ember: ["Sparklet", "Cinder", "Kindling", "Bonfire", "Wildfire", "Pyre", "Furnace", "Inferno", "Grandfather Ember"],
+  spore: ["Button", "Puffball", "Inkcap", "Morel", "Chanterelle", "Fly Agaric", "Deathcap", "Truffle King", "Mother of Caps"],
+  root:  ["Seedling", "Sapling", "Bramble", "Hazel", "Rowan", "Oakheart", "Ironwood", "Worldroot", "Oldest Tree"],
 };
 
-export function cardEffect(card) {
-  const s = SUITS[card.suit];
-  if (card.value === 1) return 'Sprout: lose its lane, gain a spore.';
-  if (card.value === 9) return `Elder: ${s.verb} ${SUITS[s.beats].name} for +3.`;
-  return `${s.name} ${s.verb} ${SUITS[s.beats].name}: +2.`;
+function effectLine(suit, value) {
+  const s = SUITS[suit];
+  if (value === 9) return `Elder: ${s.verb} ${SUITS[s.beats].name} for +3`;
+  if (value === 1) return "Sprout: lose lane, gain 1 spore";
+  return `${s.verb} ${SUITS[s.beats].name} +2`;
 }
 
-// The full 36-card spirit deck: four suits, values 1-9.
-export function spiritDeck() {
-  const deck = [];
-  for (const suit of SUIT_IDS)
-    for (let value = 1; value <= 9; value++)
-      deck.push({ id: `${suit}-${value}`, suit, value, name: NAMES[suit][value - 1] });
-  return deck;
+export const CARDS = [];
+for (const suit of SUIT_KEYS) {
+  for (let value = 1; value <= 9; value++) {
+    CARDS.push({
+      id: `${suit}-${value}`,
+      suit,
+      value,
+      name: NAMES[suit][value - 1],
+      effect: effectLine(suit, value),
+    });
+  }
 }
-
-export const TERRAINS = [
-  { id: 'fern',    name: 'Fern Hollow',  suit: 'root',  note: 'Root +1' },
-  { id: 'ash',     name: 'Ash Bed',      suit: 'ember', note: 'Ember +1' },
-  { id: 'puddle',  name: 'Puddle Ring',  suit: 'rain',  note: 'Rain +1' },
-  { id: 'drift',   name: 'Spore Drift',  suit: 'spore', note: 'Spore +1' },
-  { id: 'stone',   name: 'Stone Ring',   suit: null,    note: 'winner +1 dmg' },
-  { id: 'firefly', name: 'Firefly Bank', suit: null,    note: 'combos +1 here' },
-];
+export const CARD_BY_ID = Object.fromEntries(CARDS.map((c) => [c.id, c]));
 
 export const WARDENS = [
-  { id: 'pip', name: 'PIP', title: 'the Toadstool Rascal', life: 20, skill: 0.25, stake: false,
-    bias: 'spore', color: '#c792ff', quote: '“Bet you can’t catch a spore!”',
-    trait: 'Plays for fun. Barely reads you.' },
-  { id: 'sedge', name: 'SISTER SEDGE', title: 'Keeper of the Fern Hollow', life: 24, skill: 0.55, stake: false,
-    bias: 'root', color: '#7ed957', quote: '“The roots remember every footstep.”',
-    trait: 'Loves her terrain. Starts to read you.' },
-  { id: 'jack', name: 'CINDER JACK', title: 'the Ash-Bed Gambler', life: 26, skill: 0.78, stake: true,
-    bias: 'ember', color: '#ff9a3d', quote: '“Double or nothing, little sprout.”',
-    trait: 'Stakes spores. Reads your favourite lane.' },
-  { id: 'mother', name: 'MOTHER CAP', title: 'Warden of the Whole Clearing', life: 30, skill: 1.0, stake: true,
-    bias: null, color: '#ff6b9d', quote: '“I have watched you grow. I know your habits.”',
-    trait: 'Remembers everything. Counters your habits.' },
+  { id: "pip",    name: "PIP",         title: "the Puddle Imp",      suit: "rain",
+    life: 29, skill: 0.35, memoryWeight: 0.5,
+    blurb: "Barely remembers yesterday. A gentle first lesson.",
+    taunt: "I wrote your habits on a leaf. It got wet." },
+  { id: "sedge",  name: "SISTER SEDGE", title: "Keeper of the Fen",  suit: "root",
+    life: 34, skill: 0.55, memoryWeight: 0.8,
+    blurb: "Counts your plantings like rosary beads.",
+    taunt: "Three lanes, child. I have seen all your favourites." },
+  { id: "jack",   name: "CINDER JACK",  title: "the Ash Gambler",    suit: "ember",
+    life: 36, skill: 0.75, memoryWeight: 1.1,
+    blurb: "Bets on your habits — and usually collects.",
+    taunt: "You always feed the middle lane. Everyone does." },
+  { id: "mother", name: "MOTHER CAP",   title: "First of the Mycelium", suit: "spore",
+    life: 38, skill: 0.92, memoryWeight: 1.5,
+    blurb: "She is the network. Every card you plant, she feels.",
+    taunt: "Plant, little gardener. I am already underneath." },
 ];
 
 export const BOONS = [
-  { id: 'heart',   name: 'Heartwood Charm', icon: '♥', text: '+6 max life and heal 6, every match.' },
-  { id: 'wheel',   name: 'Sharper Wheel',   icon: '◎', text: 'Your counter bonus is +3 instead of +2.' },
-  { id: 'hand',    name: 'Wide Cap',        icon: '✋', text: 'Draw up to 8 cards instead of 7.' },
-  { id: 'stake',   name: 'Free Stake',      icon: '⬢', text: 'Staking a lane costs no spore.' },
-  { id: 'terrain', name: 'Home Ground',     icon: '⌂', text: 'Terrain bonuses for you are +2.' },
-  { id: 'combo',   name: 'Deep Network',    icon: '✦', text: 'All your combo bonuses are +1.' },
+  { id: "heart",  name: "Heartwood Charm", text: "+4 life every match", icon: "heart" },
+  { id: "pouch",  name: "Deep Spore Pouch", text: "Start with +2 spores to stake", icon: "pouch" },
+  { id: "trail",  name: "Third False Trail", text: "+1 false-trail charge per match", icon: "trail" },
+  { id: "bloom",  name: "Bloom Sigil", text: "BLOOM (3 of a suit) gives +5, not +4", icon: "bloom" },
+  { id: "elder",  name: "Elder's Respect", text: "Your counters give +3 (elders +4)", icon: "elder" },
+  { id: "hand",   name: "Wide Basket", text: "Hold 8 cards instead of 7", icon: "basket" },
 ];
 
-export const LANE_NAMES = ['LEFT', 'MIDDLE', 'RIGHT'];
+// Rotating lane terrains: one per lane, re-drawn each round.
+export const TERRAINS = [
+  { id: "wet",    name: "Wet Hollow",   suit: "rain",  bonus: 1, text: "Rain +1" },
+  { id: "ash",    name: "Ash Bed",      suit: "ember", bonus: 1, text: "Ember +1" },
+  { id: "loam",   name: "Rich Loam",    suit: "spore", bonus: 1, text: "Spore +1" },
+  { id: "grove",  name: "Old Grove",    suit: "root",  bonus: 1, text: "Root +1" },
+  { id: "still",  name: "Still Air",    suit: null,    bonus: 0, text: "no bonus" },
+];
+
+export const LANE_NAMES = ["I · West Hollow", "II · The Crossing", "III · East Rise"];
+export const PLAYER_LIFE = 30;
 export const MAX_ROUNDS = 8;
-export const BASE_LIFE = 24;
+export const HAND_SIZE = 7;
+export const START_SPORES = 2;
+export const TRAIL_CHARGES = 2;

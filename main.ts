@@ -1,4 +1,4 @@
-// Hand-in for MYCELIUM (make.fun best-card-game-20261218-0000).
+// Hand-in for MYCELIUM v2 (make.fun best-card-game-20261218-0000).
 // Copies game/ and screenshots/ beside this file into /output (or
 // MAKEFUN_OUTPUT_DIR outside the grader) and writes dossier.json with
 // the kit's vendored buildDossier, byte for byte as the gate rebuilds it.

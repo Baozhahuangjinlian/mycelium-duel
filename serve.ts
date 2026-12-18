@@ -1,13 +1,13 @@
-// Tiny static server for game/ (Node 22, standard library only):
-// `node serve.ts` serves the game at http://localhost:8080.
+// Tiny static server for game/ (Node 22+, standard library only):
+// `node serve.ts` serves MYCELIUM at http://localhost:8080.
 import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("./game", import.meta.url)));
-const portArg = process.argv.indexOf("--port");
-const port = portArg >= 0 ? Number(process.argv[portArg + 1]) || 8080 : 8080;
+const portFlag = process.argv.indexOf("--port");
+const port = portFlag >= 0 ? Number(process.argv[portFlag + 1]) || 8080 : 8080;
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
